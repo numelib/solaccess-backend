@@ -28,7 +28,7 @@ final class SolaccessPortalLinkCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addArgument('action', InputArgument::REQUIRED, 'link | show | enable | disable | unlink | credentials-enable | credentials-disable')
+            ->addArgument('action', InputArgument::REQUIRED, 'link | show | enable | disable | unlink')
             ->addArgument('numelib-user-id', InputArgument::REQUIRED, 'ID de record Utilisateurs (rec...)')
             ->addArgument('solaccess-user-id', InputArgument::OPTIONAL, 'ID numérique de User Symfony (requis pour link)')
             ->setHelp('Les comptes métier sont créés depuis /admin ; aucune recherche automatique par email. Pour unlink, désactiver la liaison au préalable.');
@@ -41,7 +41,7 @@ final class SolaccessPortalLinkCommand extends Command
         $externalId = (string) $input->getArgument('numelib-user-id');
         $userIdArg = $input->getArgument('solaccess-user-id');
 
-        if (!in_array($action, ['link', 'show', 'enable', 'disable', 'unlink', 'credentials-enable', 'credentials-disable'], true)
+        if (!in_array($action, ['link', 'show', 'enable', 'disable', 'unlink'], true)
             || !PortalAccountLinkManager::isValidExternalId($externalId)
         ) {
             $io->error('Action ou identifiant Numelib invalide.');
@@ -60,7 +60,6 @@ final class SolaccessPortalLinkCommand extends Command
                     ['Utilisateur Numelib' => $externalId],
                     ['User Symfony' => (string) $state['solaccessUserId']],
                     ['État' => $state['enabled'] ? 'activé' : 'désactivé'],
-                    ['Gestion des badges et codes' => $state['canManageCredentials'] ? 'autorisée' : 'interdite'],
                 );
                 return Command::SUCCESS;
             }
@@ -88,20 +87,15 @@ final class SolaccessPortalLinkCommand extends Command
 
             if ($action === 'enable' || $action === 'disable') {
                 $this->links->setEnabled($externalId, $action === 'enable');
-                $io->success($action === 'enable' ? 'Association activée.' : 'Association désactivée ; permission credentials révoquée.');
+                $io->success($action === 'enable' ? 'Association activée.' : 'Association désactivée.');
                 return Command::SUCCESS;
             }
-
-            $this->links->setCredentialManagement($externalId, $action === 'credentials-enable');
-            $io->success($action === 'credentials-enable' ? 'Gestion badges et codes autorisée.' : 'Gestion badges et codes désactivée.');
-            return Command::SUCCESS;
         } catch (PortalAccountLinkException $e) {
             $io->error(match ($e->getMessage()) {
                 'already_linked' => 'Cet identifiant Numelib est déjà associé à un autre compte.',
                 'user_already_linked' => 'Ce compte Solaccess est déjà associé à un autre membre Numelib.',
                 'disable_before_unlink' => 'Désactiver la liaison avant de la supprimer (disable).',
                 'user_not_eligible' => 'Compte Symfony inactif ou non éligible (administrateur / rôle spécial).',
-                'portal_disabled' => 'Activer la liaison avant d’autoriser les credentials.',
                 'not_linked' => 'Aucune liaison existante.',
                 'user_not_found' => 'Compte Symfony introuvable.',
                 default => 'Opération refusée : ' . $e->getMessage(),

@@ -43,7 +43,7 @@ final class CredentialController
     public function create(Request $request, int $controllerId): JsonResponse
     {
         try {
-            $user = $this->users->resolve($request, credentialWrite: true);
+            $user = $this->users->resolve($request, write: true);
             $payload = $this->decodeJson($request, ['type', 'contactId', 'pin', 'uid', 'enablingAt', 'disablingAt']);
             if (isset($payload['type']) && !in_array($payload['type'], ['pin', 'nfc'], true)) {
                 throw new CredentialOperationException('type must be pin or nfc', 422);
@@ -65,7 +65,7 @@ final class CredentialController
     public function update(Request $request, int $controllerId, string $credentialId): JsonResponse
     {
         try {
-            $user = $this->users->resolve($request, credentialWrite: true);
+            $user = $this->users->resolve($request, write: true);
             $payload = $this->decodeJson($request, ['contactId', 'pin', 'uid', 'enablingAt', 'disablingAt']);
             if (str_starts_with($credentialId, 'pin-') && array_key_exists('uid', $payload)
                 || str_starts_with($credentialId, 'nfc-') && array_key_exists('pin', $payload)) {
@@ -84,7 +84,7 @@ final class CredentialController
     public function delete(Request $request, int $controllerId, string $credentialId): Response
     {
         try {
-            $user = $this->users->resolve($request, credentialWrite: true);
+            $user = $this->users->resolve($request, write: true);
             $this->credentials->deleteFor($user, $controllerId, $credentialId);
             return PortalBridgeResponse::noContent();
         } catch (PortalBridgeAccessException $e) {

@@ -17,6 +17,17 @@ portail utilisateur Teable ne font **pas** partie de ce depot open source.
 Une installation Solaccess self-hosted **mono-administrateur** utilise `/admin`
 et `/api/device/**` sans la moindre dependance au portail Numelib.
 
+## Autorisation des utilisateurs du portail
+
+L'association Numelib vers un compte Solaccess possede un unique etat
+`enabled`. L'acces aux contacts, badges et codes du compte est autorise
+**uniquement si** la liaison est active et que le compte Solaccess est actif.
+Les droits de propriete sur chaque serrure, contact et credential restent
+verifies par les services metier Symfony. Les ecritures transitant par le
+Bridge necessitent en outre `PORTAL_BRIDGE_WRITE_SECRET`, distinct du secret
+de lecture. Une liaison desactivee ne retire pas les badges deja programmes
+dans les ESP32.
+
 ## Activation
 
 Les routes de cette integration sont decouvertes via le `routing.controllers` de Symfony 7.4,

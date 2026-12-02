@@ -95,7 +95,6 @@ final class PortalAccountLinkManager
                 // Contrairement au défaut historique de l'entité, une NOUVELLE liaison
                 // est systématiquement désactivée jusqu'à confirmation explicite.
                 $link->setEnabled(false);
-                $link->setCanManageCredentials(false);
                 $em->persist($link);
                 return $link;
             });
@@ -113,30 +112,8 @@ final class PortalAccountLinkManager
         $link = $this->requireLink($externalId);
         if ($enabled) {
             $this->requireEligibleUser($link->getSolaccessUser());
-        } else {
-            // Évite qu'une permission d'écriture revienne implicitement à la réactivation.
-            $link->setCanManageCredentials(false);
         }
         $link->setEnabled($enabled);
-        $this->em->flush();
-        return $this->project($link);
-    }
-
-    /**
-     * Réglage conservé pour l'administration technique CLI, mais NON exposé
-     * à l'intranet Numelib via ce lot.
-     * @return array<string, mixed>
-     */
-    public function setCredentialManagement(string $externalId, bool $allowed): array
-    {
-        $link = $this->requireLink($externalId);
-        if ($allowed) {
-            $this->requireEligibleUser($link->getSolaccessUser());
-            if (!$link->isEnabled()) {
-                throw new PortalAccountLinkException('portal_disabled', 409);
-            }
-        }
-        $link->setCanManageCredentials($allowed);
         $this->em->flush();
         return $this->project($link);
     }
@@ -211,7 +188,6 @@ final class PortalAccountLinkManager
             'lastname' => $user->getLastname(),
             'accountActive' => $user->isActive() === true,
             'enabled' => $link->isEnabled(),
-            'canManageCredentials' => $link->canManageCredentials(),
         ];
     }
 }

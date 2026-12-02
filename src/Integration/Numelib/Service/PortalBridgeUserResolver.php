@@ -28,9 +28,9 @@ final class PortalBridgeUserResolver
     ) {
     }
 
-    public function resolve(Request $request, bool $write = false, bool $credentialWrite = false): User
+    public function resolve(Request $request, bool $write = false): User
     {
-        if (!$this->clients->isTrusted($request, $write || $credentialWrite)) {
+        if (!$this->clients->isTrusted($request, $write)) {
             throw new PortalBridgeAccessException('unauthorized_bridge', 401);
         }
 
@@ -51,9 +51,6 @@ final class PortalBridgeUserResolver
         }
         if (!$link->isEnabled()) {
             throw new PortalBridgeAccessException('solaccess_disabled', 403);
-        }
-        if ($credentialWrite && !$link->canManageCredentials()) {
-            throw new PortalBridgeAccessException('credential_management_disabled', 403);
         }
 
         $user = $link->getSolaccessUser();
