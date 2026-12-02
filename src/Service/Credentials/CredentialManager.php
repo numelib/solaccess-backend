@@ -99,6 +99,7 @@ final class CredentialManager
             if ($uid === null) {
                 throw new CredentialOperationException('uid is required', 422);
             }
+
             $badge = (new AccessBadge())
                 ->setLock($lock)
                 ->setUser($actor)

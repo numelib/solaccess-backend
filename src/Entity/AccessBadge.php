@@ -100,7 +100,7 @@ class AccessBadge
 
     public function setUid(string $uid): static
     {
-        $this->uid = $uid;
+        $this->uid = $this->normalizeUid($uid);
 
         return $this;
     }
@@ -163,5 +163,45 @@ class AccessBadge
         $this->contact = $contact;
 
         return $this;
+    }
+
+        /**
+     * Normalise un UID numérique sans conversion
+     * en float ni dépendance externe.
+     */
+    private function normalizeUid(string $uid): string
+    {
+        if (preg_match('/\A[0-9]+\z/', $uid)) {
+            return ltrim($uid, '0') ?: '0';
+        }
+
+        if (preg_match('/\A(?:[0-9a-f]{2}:)+[0-9a-f]{2}\z/i', $uid)) {
+            $hex = str_replace(':', '', $uid);
+        } elseif (preg_match('/\A0x[0-9a-f]+\z/i', $uid)) {
+            $hex = substr($uid, 2);
+        } elseif (preg_match('/\A[0-9a-f]+\z/i', $uid)) {
+            $hex = $uid;
+        } else {
+            throw new \InvalidArgumentException('Invalid NFC UID format');
+        }
+
+        // Conversion exacte en décimal,
+        // même au-delà de PHP_INT_MAX.
+        $decimal = '0';
+
+        foreach (str_split(strtolower($hex)) as $digit) {
+            $carry = hexdec($digit);
+            $next = '';
+
+            for ($i = strlen($decimal) - 1; $i >= 0; --$i) {
+                $value = (int) $decimal[$i] * 16 + $carry;
+                $next = (string) ($value % 10) . $next;
+                $carry = intdiv($value, 10);
+            }
+
+            $decimal = ($carry > 0 ? (string) $carry : '') . $next;
+        }
+
+        return ltrim($decimal, '0') ?: '0';
     }
 }
