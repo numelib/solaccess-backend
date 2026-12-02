@@ -59,3 +59,19 @@ Numelib et reutilisables par d'autres interfaces a l'avenir.
 Cette version **n'est pas** encore un bundle Composer installable/desinstallable.
 Une installation autonome peut avoir la table de liaison inutilisee : le
 deploiement est optionnel au niveau fonctionnel, pas au niveau du schéma.
+
+## Lecture des journaux (portail utilisateur)
+
+`GET /api/portal-bridge/solaccess/logs` expose **uniquement** les evenements
+rattaches a une serrure dont l'ESP32 appartient au `User` associe a Numelib.
+Le resolver existant impose le secret de lecture, la liaison active et le
+compte actif. Parametres facultatifs : `deviceId`, `limit` (1 a 100, 50 par
+defaut) et `beforeId` (curseur exclusif). Pagination par ID de reception
+decroissant, sans compteur global ni acces aux journaux sans serrure.
+
+La projection n'inclut **jamais** `rawPayload`, identifiants NFC/PIN, jetons
+ESP32, `credentialIdentifier` ou `AccessLog.label`. Les seuls motifs publics
+sont les codes audites `PIN_OK` et `PIN_INVALID` ; les textes libres de l'ESP32
+ne sont pas exposes. Un nom de contact n'est montre que si le contact appartient
+encore au proprietaire de la serrure. Ce contrat est reserve a l'adaptateur
+Numelib ; aucun changement du coeur open source n'est necessaire.
