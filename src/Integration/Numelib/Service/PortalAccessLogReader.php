@@ -26,7 +26,7 @@ final class PortalAccessLogReader
     /** Codes explicitement publics : tout autre texte fourni par l'ESP32 est masque. */
     private const PUBLIC_TYPES = ['unlock', 'lock', 'access', 'open', 'close', 'status'];
     private const PUBLIC_SOURCES = ['keypad', 'nfc', 'rfid', 'button', 'manual', 'remote', 'api'];
-    private const PUBLIC_REASONS = ['PIN_OK', 'PIN_INVALID', 'BADGE_UNKNOWN'];
+    private const PUBLIC_REASONS = ['BUTTON_OK', 'CLOUD_UNLOCK', 'BADGE_UNKNOWN', 'PIN_INVALID', 'CLOUD_LOCK', 'PIN_OK', 'BADGE_OK'];
 
     public function __construct(private readonly EntityManagerInterface $em)
     {
@@ -122,15 +122,32 @@ final class PortalAccessLogReader
             'type' => $this->publicCode($log->getType(), self::PUBLIC_TYPES, 'unknown'),
             'source' => $this->publicCode($log->getSource(), self::PUBLIC_SOURCES, 'unknown'),
             'success' => $log->isSuccess(),
-            'reason' => $log->getReason(),
+            'reason' => $this->publicCode($log->getReason(), self::PUBLIC_REASONS, null),
             'contactId' => $ownedContact?->getId(),
             'contactName' => $contactName !== '' ? $contactName : null,
         ];
     }
 
     /** @param list<string> $allowlist */
-    private function publicCode(?string $value, array $allowlist, ?string $fallback): ?string
-    {
-        return in_array($value, $allowlist, true) ? $value : $fallback;
+    private function publicCode(
+        ?string $value,
+        array $allowlist,
+        ?string $fallback
+    ): ?string {
+        if (in_array($value, $allowlist, true)) {
+            return $value;
+        }
+
+        // BADGE_UNKNOWN peut être suivi de l'UID du badge.
+        // On reconnaît le motif sans exposer l'UID.
+        if (
+            in_array('BADGE_UNKNOWN', $allowlist, true)
+            && $value !== null
+            && preg_match('/\ABADGE_UNKNOWN:[0-9]+\z/', $value) === 1
+        ) {
+            return 'BADGE_UNKNOWN';
+        }
+
+        return $fallback;
     }
 }
