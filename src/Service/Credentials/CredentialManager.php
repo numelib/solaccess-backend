@@ -70,6 +70,7 @@ final class CredentialManager
         $contact = $this->findOwnedContact($actor, $payload['contactId'] ?? null);
         $enablingAt = $this->parseDate($payload['enablingAt'] ?? null, new \DateTimeImmutable());
         $disablingAt = $this->parseDate($payload['disablingAt'] ?? null);
+        $this->assertValidPeriod($enablingAt, $disablingAt);
 
         if ($type === 'pin') {
             $plainPin = $this->nonEmptyString($payload['pin'] ?? null);
@@ -152,6 +153,10 @@ final class CredentialManager
                     throw new CredentialOperationException('pin cannot be empty', 422);
                 }
             }
+            $this->assertValidPeriod(
+                array_key_exists('enablingAt', $payload) ? $enablingAt : $code->getEnablingAt(),
+                array_key_exists('disablingAt', $payload) ? $disablingAt : $code->getDisablingAt(),
+            );
             if ($contact !== null) $code->setContact($contact);
             if (array_key_exists('enablingAt', $payload)) $code->setEnablingAt($enablingAt);
             if (array_key_exists('disablingAt', $payload)) $code->setDisablingAt($disablingAt);
@@ -183,6 +188,10 @@ final class CredentialManager
                 throw new CredentialOperationException('uid cannot be empty', 422);
             }
         }
+        $this->assertValidPeriod(
+            array_key_exists('enablingAt', $payload) ? $enablingAt : $badge->getEnablingAt(),
+            array_key_exists('disablingAt', $payload) ? $disablingAt : $badge->getDisablingAt(),
+        );
         if ($contact !== null) $badge->setContact($contact);
         if (array_key_exists('enablingAt', $payload)) $badge->setEnablingAt($enablingAt);
         if (array_key_exists('disablingAt', $payload)) $badge->setDisablingAt($disablingAt);
@@ -260,6 +269,25 @@ final class CredentialManager
         } catch (\Exception) {
             // Ne pas répercuter une valeur éventuellement sensible dans l'erreur HTTP.
             throw new CredentialOperationException('Invalid date value', 422);
+        }
+    }
+
+    /**
+     * Compare les instants (y compris lorsque les fuseaux horaires diffèrent).
+     * Une fin null signifie une validité permanente.
+     * À appeler avant de modifier une entité Doctrine déjà gérée.
+     */
+    private function assertValidPeriod(
+        ?\DateTimeImmutable $enablingAt,
+        ?\DateTimeImmutable $disablingAt,
+    ): void {
+        if ($enablingAt !== null && $disablingAt !== null && $enablingAt > $disablingAt) {
+            throw new CredentialOperationException(
+                'Validity start must not be later than validity end',
+                422,
+                'invalid_validity_period',
+                [['property' => 'enablingAt', 'message' => 'Start date must be before or equal to end date']],
+            );
         }
     }
 

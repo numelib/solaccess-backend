@@ -6,7 +6,7 @@ mismatched_passwords: "Les mots de passe ne correspondent pas"
 
 door.mismatched_building_and_locks_controllers: "Le controlleur réseau d'une serrure de cette porte ne correspond par à celui du bâtiment de cette même porte."
 access_code.enabled_after_disabled: "Un code d'accès ne peut pas être activé à une date postérieure à celle où il est désactivé."
-acces_badge.enabled_after_disabled: "Un badge ne peut pas être activé à une date postérieure à celle où il est désactivé."
+access_badge.enabled_after_disabled: "Un badge ne peut pas être activé à une date postérieure à celle où il est désactivé."
 
 unsecure_pin_code:
     digit_only: Le code PIN doit contenir uniquement des chiffres.
