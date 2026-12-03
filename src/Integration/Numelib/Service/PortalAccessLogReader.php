@@ -26,7 +26,7 @@ final class PortalAccessLogReader
     /** Codes explicitement publics : tout autre texte fourni par l'ESP32 est masque. */
     private const PUBLIC_TYPES = ['unlock', 'lock', 'access', 'open', 'close', 'status'];
     private const PUBLIC_SOURCES = ['keypad', 'nfc', 'rfid', 'button', 'manual', 'remote', 'api'];
-    private const PUBLIC_REASONS = ['PIN_OK', 'PIN_INVALID'];
+    private const PUBLIC_REASONS = ['PIN_OK', 'PIN_INVALID', 'BADGE_UNKNOWN'];
 
     public function __construct(private readonly EntityManagerInterface $em)
     {
@@ -122,7 +122,7 @@ final class PortalAccessLogReader
             'type' => $this->publicCode($log->getType(), self::PUBLIC_TYPES, 'unknown'),
             'source' => $this->publicCode($log->getSource(), self::PUBLIC_SOURCES, 'unknown'),
             'success' => $log->isSuccess(),
-            'reason' => $this->publicCode($log->getReason(), self::PUBLIC_REASONS, null),
+            'reason' => $log->getReason(),
             'contactId' => $ownedContact?->getId(),
             'contactName' => $contactName !== '' ? $contactName : null,
         ];
