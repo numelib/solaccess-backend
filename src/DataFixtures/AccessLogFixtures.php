@@ -2,6 +2,8 @@
 
 namespace App\DataFixtures;
 
+use App\Config\LogSource;
+use App\Config\LogType;
 use App\Entity\AccessLog;
 use App\Entity\Lock;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -16,9 +18,9 @@ class AccessLogFixtures extends Fixture implements DependentFixtureInterface
         $occuredAt = time() - 24 * 60 * 60;
         $log = (new AccessLog())
             ->setOccurredAt(\DateTimeImmutable::createFromTimestamp($occuredAt))
-            ->setSource('keypad')
+            ->setSource(LogSource::Keypad)
             ->setReason('PIN_INVALID')
-            ->setType('unlock')
+            ->setType(LogType::Access)
             ->setLock($lock);
 
         $manager->persist($log);
@@ -26,9 +28,9 @@ class AccessLogFixtures extends Fixture implements DependentFixtureInterface
         $occuredAt -= 24 * 60 * 60;
         $log = (new AccessLog())
             ->setOccurredAt(\DateTimeImmutable::createFromTimestamp($occuredAt))
-            ->setSource('keypad')
+            ->setSource(LogSource::Keypad)
             ->setReason('PIN_OK')
-            ->setType('unlock')
+            ->setType(LogType::Access)
             ->setLock($lock);
 
         $manager->persist($log);
@@ -36,9 +38,9 @@ class AccessLogFixtures extends Fixture implements DependentFixtureInterface
         $occuredAt -= 24 * 60 * 60;
         $log = (new AccessLog())
             ->setOccurredAt(\DateTimeImmutable::createFromTimestamp($occuredAt))
-            ->setSource('keypad')
+            ->setSource(LogSource::Keypad)
             ->setReason('PIN_OK')
-            ->setType('unlock')
+            ->setType(LogType::Access)
             ->setLock($lock);
 
         $manager->persist($log);
@@ -46,9 +48,9 @@ class AccessLogFixtures extends Fixture implements DependentFixtureInterface
         $occuredAt -= 24 * 60 * 60;
         $log = (new AccessLog())
             ->setOccurredAt(\DateTimeImmutable::createFromTimestamp($occuredAt))
-            ->setSource('keypad')
+            ->setSource(LogSource::Keypad)
             ->setReason('PIN_OK')
-            ->setType('unlock')
+            ->setType(LogType::Access)
             ->setLock($lock);
 
         $manager->persist($log);
@@ -57,9 +59,9 @@ class AccessLogFixtures extends Fixture implements DependentFixtureInterface
         $occuredAt = time() - 72 * 60 * 60;
         $log = (new AccessLog())
             ->setOccurredAt(\DateTimeImmutable::createFromTimestamp($occuredAt))
-            ->setSource('keypad')
+            ->setSource(LogSource::Keypad)
             ->setReason('PIN_INVALID')
-            ->setType('unlock')
+            ->setType(LogType::Access)
             ->setLock($lock);
 
         $manager->persist($log);
@@ -67,9 +69,9 @@ class AccessLogFixtures extends Fixture implements DependentFixtureInterface
         $occuredAt -= 48 * 60 * 60;
         $log = (new AccessLog())
             ->setOccurredAt(\DateTimeImmutable::createFromTimestamp($occuredAt))
-            ->setSource('keypad')
+            ->setSource(LogSource::Keypad)
             ->setReason('PIN_INVALID')
-            ->setType('unlock')
+            ->setType(LogType::Access)
             ->setLock($lock);
 
         $manager->persist($log);
@@ -77,9 +79,9 @@ class AccessLogFixtures extends Fixture implements DependentFixtureInterface
         $occuredAt -= 48 * 60 * 60;
         $log = (new AccessLog())
             ->setOccurredAt(\DateTimeImmutable::createFromTimestamp($occuredAt))
-            ->setSource('keypad')
+            ->setSource(LogSource::Keypad)
             ->setReason('PIN_INVALID')
-            ->setType('unlock')
+            ->setType(LogType::Access)
             ->setLock($lock);
 
         $manager->persist($log);
@@ -87,9 +89,9 @@ class AccessLogFixtures extends Fixture implements DependentFixtureInterface
         $occuredAt -= 48 * 60 * 60;
         $log = (new AccessLog())
             ->setOccurredAt(\DateTimeImmutable::createFromTimestamp($occuredAt))
-            ->setSource('keypad')
+            ->setSource(LogSource::Keypad)
             ->setReason('PIN_OK')
-            ->setType('unlock')
+            ->setType(LogType::Access)
             ->setLock($lock);
 
         $manager->persist($log);

@@ -16,8 +16,8 @@
         <tr>
             <td>{{ accessLog.occurredAt | date("d/m/Y H:i:s") }}</td>
             <td>{{ accessLog.lock ?? ' - ' }}</td>
-            <td>{{ accessLog.type ?? ' - ' }}</td>
-            <td>{{ accessLog.source ?? ' - ' }}</td>
+            <td>{{ accessLog.type.value ?? ' - ' }}</td>
+            <td>{{ accessLog.source.value ?? ' - ' }}</td>
             <td>{{ accessLog.success ?? ' - ' }}</td>
             <td>{{ accessLog.reason ?? ' - ' }}</td>
             <td>{{ accessLog.label ?? ' - ' }}</td>

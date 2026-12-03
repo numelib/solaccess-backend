@@ -147,3 +147,13 @@ Latest report: Dernier relevé
 
 select_existing_contact: Sélectionner contact
 create_new_contact: Créer contact
+
+log_type:
+    access: "Accès"
+    command: "Commande"
+
+log_source:
+    keypad: "Clavier"
+    nfc: "NFC"
+    button: "Bouton"
+    cloud: "À distance"

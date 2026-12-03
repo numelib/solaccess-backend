@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use App\Config\LogSource;
+use App\Config\LogType;
 use App\Repository\AccessLogRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -25,11 +27,11 @@ class AccessLog
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $occurredAt;
 
-    #[ORM\Column(length: 50)]
-    private string $type;
+    #[ORM\Column(length: 50, enumType: LogType::class)]
+    private ?LogType $type = null;
 
-    #[ORM\Column(length: 50)]
-    private string $source;
+    #[ORM\Column(length: 50, enumType: LogSource::class)]
+    private ?LogSource $source = null;
 
     #[ORM\Column(length: 200, nullable: true)]
     private ?string $label;
@@ -56,24 +58,24 @@ class AccessLog
         return $this->id;
     }
 
-    public function getType(): ?string
+    public function getType(): ?LogType
     {
         return $this->type;
     }
 
-    public function setType(string $type): static
+    public function setType(LogType $type): static
     {
         $this->type = $type;
 
         return $this;
     }
 
-    public function getSource(): ?string
+    public function getSource(): ?LogSource
     {
         return $this->source;
     }
 
-    public function setSource(string $source): static
+    public function setSource(LogSource $source): static
     {
         $this->source = $source;
 

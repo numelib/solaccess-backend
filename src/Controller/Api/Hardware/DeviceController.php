@@ -4,6 +4,8 @@ namespace App\Controller\Api\Hardware;
 
 use App\Config\LockStates;
 use App\Entity\AccessDevice;
+use App\Config\LogSource;
+use App\Config\LogType;
 use App\Entity\AccessLog;
 use App\Entity\Contact;
 use App\Entity\User;
@@ -83,6 +85,19 @@ final class DeviceController extends AbstractController
                 continue;
             }
 
+            // Le protocole ESP32 transmet les valeurs textuelles des enums.
+            // Ne pas persister un journal avec un type ou une source inconnue.
+            $type = is_string($item['type'] ?? null)
+                ? LogType::tryFrom($item['type'])
+                : null;
+            $source = is_string($item['source'] ?? null)
+                ? LogSource::tryFrom($item['source'])
+                : null;
+            if ($type === null || $source === null) {
+                ++$rejected;
+                continue;
+            }
+
             try {
                 $credential = null;
                 $contact = null;
@@ -110,8 +125,8 @@ final class DeviceController extends AbstractController
                             )
                             : new \DateTimeImmutable(),
                     )
-                    ->setType((string) ($item["type"] ?? "unknown"))
-                    ->setSource((string) ($item["source"] ?? "unknown"))
+                    ->setType($type)
+                    ->setSource($source)
                     ->setSuccess(
                         array_key_exists("success", $item)
                             ? (bool) $item["success"]

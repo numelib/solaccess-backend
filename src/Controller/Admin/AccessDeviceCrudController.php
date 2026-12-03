@@ -13,6 +13,8 @@ use App\Field\RawHTMLField;
 use App\Repository\AccessDeviceRepository;
 use App\Repository\AccessLogRepository;
 use App\Service\AccessDeviceTokenFactory;
+use App\Service\Commands\DeviceCommandException;
+use App\Service\Commands\DeviceUnlockManager;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\Common\Collections\Expr\Expression;
 use Doctrine\ORM\EntityManagerInterface;
@@ -349,19 +351,13 @@ class AccessDeviceCrudController extends AbstractCrudController
     #[AdminRoute("/{entityId:accessDevice.id}/unlock")]
     public function unlockDevice(
         AccessDevice $accessDevice,
-        EntityManagerInterface $entityManager,
+        DeviceUnlockManager $unlock,
     ): JsonResponse {
-        /** @var Command */
-        $command =
-            $entityManager
-                ->getRepository(Command::class)
-                ->findLastInProgressByDevice($accessDevice) ??
-            new Command()->setAccessDevice($accessDevice);
-
-        $command->setIssuedAt(new \DateTimeImmutable());
-
-        $entityManager->persist($command);
-        $entityManager->flush();
+        try {
+            $unlock->issueForAdmin($accessDevice);
+        } catch (DeviceCommandException $e) {
+            return $this->json(['error' => $e->getPublicCode()], $e->getHttpStatus());
+        }
 
         $url = $this->adminUrlGenerator
             ->setController(self::class)

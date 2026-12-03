@@ -24,8 +24,8 @@ final class PortalAccessLogReader
     private const MAX_LIMIT = 100;
 
     /** Codes explicitement publics : tout autre texte fourni par l'ESP32 est masque. */
-    private const PUBLIC_TYPES = ['unlock', 'lock', 'access', 'open', 'close', 'status'];
-    private const PUBLIC_SOURCES = ['keypad', 'nfc', 'rfid', 'button', 'manual', 'remote', 'api'];
+    private const PUBLIC_TYPES = ['access', 'command'];
+    private const PUBLIC_SOURCES = ['keypad', 'nfc', 'button', 'cloud'];
     private const PUBLIC_REASONS = ['BUTTON_OK', 'CLOUD_UNLOCK', 'BADGE_UNKNOWN', 'PIN_INVALID', 'CLOUD_LOCK', 'PIN_OK', 'BADGE_OK'];
 
     public function __construct(private readonly EntityManagerInterface $em)
@@ -119,8 +119,8 @@ final class PortalAccessLogReader
             'deviceName' => $device?->getName(),
             'lockId' => $lock?->getId(),
             'lockName' => $lock?->getName(),
-            'type' => $this->publicCode($log->getType(), self::PUBLIC_TYPES, 'unknown'),
-            'source' => $this->publicCode($log->getSource(), self::PUBLIC_SOURCES, 'unknown'),
+            'type' => $this->publicCode($log->getType()?->value, self::PUBLIC_TYPES, 'unknown'),
+            'source' => $this->publicCode($log->getSource()?->value, self::PUBLIC_SOURCES, 'unknown'),
             'success' => $log->isSuccess(),
             'reason' => $this->publicCode($log->getReason(), self::PUBLIC_REASONS, null),
             'contactId' => $ownedContact?->getId(),

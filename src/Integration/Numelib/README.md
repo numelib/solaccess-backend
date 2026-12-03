@@ -75,3 +75,12 @@ sont les codes audites `PIN_OK` et `PIN_INVALID` ; les textes libres de l'ESP32
 ne sont pas exposes. Un nom de contact n'est montre que si le contact appartient
 encore au proprietaire de la serrure. Ce contrat est reserve a l'adaptateur
 Numelib ; aucun changement du coeur open source n'est necessaire.
+
+## Etat et commande de deverrouillage (portail utilisateur)
+
+- `GET /api/portal-bridge/solaccess/devices/{deviceId}/status` : etat physique **le plus recemment recu** de l'ESP32. Le parametre facultatif `commandId` suit **une seule** commande du meme appareil (404 pour tout autre appareil/compte).
+- `POST /api/portal-bridge/solaccess/devices/{deviceId}/unlock` avec `Content-Type: application/json` et exactement `{}` : demande de deverrouillage ; repond `202` avec l'identifiant de `Command`.
+
+La passerelle impose la liaison active, le proprietaire de l'ESP32, et respectivement le secret de lecture ou d'ecriture. Le service generique `Service/Commands/DeviceUnlockManager` est partage avec `/admin` et ne depend d'aucune integration. Il bloque une commande concurrente et impose **30 secondes entre deux commandes** sur un meme ESP32, avec verrou transactionnel de la ligne appareil. Les appareils et serrures desactives ne peuvent pas etre commandes.
+
+**Important :** `status=processed` signifie uniquement qu'un `POST /api/device/status` a ete recu par Symfony depuis l'emission de la commande. Ce protocole ne contient pas d'acquittement explicite par ID de commande : ne jamais presenter `processed` comme une preuve physique de deverrouillage. Les champs `lockState` et `lastStatusAt` representent le dernier etat **connu**, pas un flux direct depuis le relais. Une interface peut interroger `status?commandId=...` toutes les quelques secondes jusqu'a l'expiration (15 s) puis s'arreter. Aucun retry automatique de POST apres un timeout reseau : verifier l'etat et demander une nouvelle confirmation.
